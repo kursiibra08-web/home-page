@@ -1,0 +1,400 @@
+/* Import font futuristik/geometris & teknis sebagai pengganti Inter */
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap');
+
+/* --- Reset & Variabel Warna (Terinspirasi Palet Slate-Blue & Chrome) --- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    /* Palet warna dingin metallic slate-blue sesuai referensi */
+    --bg-base: #7f9bb8;
+    --bg-light: #b9cde0;
+    --bg-dark: #375370;
+    --ink-primary: #ffffff;
+    --ink-dark: #102030;
+    --ink-muted: #e2ecf5;
+    
+    /* Surface kaca transparan (Glassmorphism) */
+    --glass-bg: rgba(255, 255, 255, 0.14);
+    --glass-bg-hover: rgba(255, 255, 255, 0.24);
+    --glass-border: rgba(255, 255, 255, 0.42);
+    --btn-dark-bg: #264362;
+    --btn-dark-hover: #182e46;
+
+    /* Tipografi */
+    --font-display: 'Chakra Petch', sans-serif;
+    --font-body: 'Space Grotesk', sans-serif;
+}
+
+/* --- Base & Latar Belakang Tekstur Metallic + Grid Halus --- */
+body {
+    font-family: var(--font-body);
+    color: var(--ink-primary);
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(1rem, 4vw, 2.5rem) clamp(0.75rem, 4vw, 2rem);
+    isolation: isolate;
+    
+    /* Pencahayaan radial metallic silver-slate (bukan ungu-biru) + garis kisi UI */
+    background-color: var(--bg-base);
+    background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+        radial-gradient(circle at 65% 35%, var(--bg-light) 0%, var(--bg-base) 48%, var(--bg-dark) 100%);
+    background-size: 64px 64px, 64px 64px, 100% 100%;
+}
+
+/* --- Globe interaktif di latar belakang --- */
+.globe {
+    position: fixed;
+    z-index: 0;
+    top: 50%;
+    right: max(5vw, calc((100vw - 1200px) / 2));
+    width: clamp(220px, 34vw, 440px);
+    aspect-ratio: 1;
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    border-radius: 50%;
+    background:
+        radial-gradient(ellipse at center, transparent 48%, rgba(255, 255, 255, 0.28) 49%, transparent 50%),
+        repeating-radial-gradient(ellipse at center, transparent 0 26px, rgba(255, 255, 255, 0.2) 27px 28px, transparent 29px 52px),
+        repeating-linear-gradient(90deg, transparent 0 38px, rgba(255, 255, 255, 0.18) 39px 40px, transparent 41px 78px),
+        radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.42), rgba(91, 132, 169, 0.12) 48%, rgba(23, 49, 74, 0.42) 100%);
+    box-shadow:
+        inset -24px -12px 48px rgba(16, 32, 48, 0.28),
+        inset 12px 8px 32px rgba(255, 255, 255, 0.18),
+        0 0 64px rgba(218, 237, 255, 0.16);
+    opacity: 0.72;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    transform: perspective(900px) translateY(-50%) rotateX(var(--globe-tilt, 0deg)) rotateY(var(--globe-rotation, 0deg));
+    transition: opacity 250ms ease, filter 250ms ease, box-shadow 250ms ease;
+}
+
+.globe.is-dragging {
+    cursor: grabbing;
+    opacity: 1;
+    filter: brightness(1.15);
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    z-index: 0;
+    top: 50%;
+    right: max(calc(5vw - 30px), calc((100vw - 1260px) / 2));
+    width: clamp(280px, 40vw, 500px);
+    aspect-ratio: 1;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 50%;
+    transform: translateY(-50%) rotate(-24deg) scaleY(0.35);
+    pointer-events: none;
+    animation: orbit-rotation 30s linear infinite;
+}
+
+@keyframes orbit-rotation {
+    from { transform: translateY(-50%) rotate(-24deg) scaleY(0.35); }
+    to { transform: translateY(-50%) rotate(336deg) scaleY(0.35); }
+}
+
+.globe:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 6px;
+}
+
+/* --- Bingkai Layar Utama (Membungkus Header, Main, Footer) --- */
+header, main, footer {
+    max-width: 820px;
+    width: 100%;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+}
+
+/* --- Header (Gaya Top Navigation / HUD Bar) --- */
+header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.5rem;
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 6px;
+    margin-bottom: clamp(1.5rem, 5vw, 3rem);
+    box-shadow: 0 8px 28px rgba(20, 38, 58, 0.1);
+    transition: background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+}
+
+header h1 {
+    font-family: var(--font-display);
+    font-size: clamp(1.1rem, 4vw, 1.5rem);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--ink-primary); /* Putih solid bersih, tanpa gradient text */
+    overflow-wrap: anywhere;
+    text-shadow: 0 2px 18px rgba(255, 255, 255, 0.2);
+}
+
+/* Tag "saya laki-laki" dibuat seperti badge kapsul HUD di pojok kanan atas */
+header p {
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-dark);
+    background-color: rgba(255, 255, 255, 0.75);
+    padding: 0.35rem 0.9rem;
+    border-radius: 4px;
+    border: 1px solid #ffffff;
+    box-shadow: 0 2px 10px rgba(16, 32, 48, 0.08);
+    transition: background-color 180ms ease, transform 180ms ease;
+}
+
+/* --- Main Content --- */
+main {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1rem, 3vw, 1.75rem);
+    flex: 1;
+    justify-content: center;
+}
+
+/* Styling untuk kedua <section> (termasuk jika masih ada typo <sectiion>) */
+section, sectiion {
+    display: block;
+    position: relative;
+    background: var(--glass-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border);
+    padding: clamp(1.25rem, 4vw, 2rem);
+    border-radius: 6px;
+    box-shadow: 0 12px 32px rgba(20, 38, 58, 0.16);
+    perspective: 1100px;
+    perspective-origin: center;
+    transform-style: preserve-3d;
+    transform:
+        rotateX(var(--card-rotate-x, 0deg))
+        rotateY(var(--card-rotate-y, 0deg))
+        translateY(var(--card-lift, 0px));
+    transition:
+        transform 220ms ease,
+        background-color 220ms ease,
+        border-color 220ms ease,
+        box-shadow 220ms ease;
+}
+
+section::before, sectiion::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: clamp(1.25rem, 4vw, 2rem);
+    width: clamp(2.5rem, 8vw, 4rem);
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent);
+    z-index: 2;
+    pointer-events: none;
+}
+
+section::after, sectiion::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+        circle at var(--card-light-x, 50%) var(--card-light-y, 50%),
+        rgba(255, 255, 255, 0.2),
+        transparent 48%
+    );
+    opacity: 0;
+    transition: opacity 180ms ease;
+    pointer-events: none;
+}
+
+section > *, sectiion > * {
+    position: relative;
+    z-index: 1;
+    transform: translateZ(18px);
+}
+
+/* Judul Section dengan gaya futuristik tegas */
+section h2, sectiion h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.1rem, 3.5vw, 1.35rem);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-primary);
+    margin-bottom: 0.9rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+section p, sectiion p {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--ink-muted);
+    font-weight: 400;
+    max-width: 70ch;
+}
+
+/* --- Tombol Link "PROFILE CARD SAYA" (Gaya tombol kanan atas di referensi) --- */
+section a, sectiion a {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+    max-width: 100%;
+    padding: 0.75rem clamp(0.8rem, 3vw, 1.4rem);
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--ink-primary);
+    background-color: var(--btn-dark-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 4px;
+    box-shadow: 0 4px 14px rgba(16, 32, 48, 0.25);
+    transition:
+        transform 180ms ease,
+        background-color 180ms ease,
+        border-color 180ms ease,
+        box-shadow 180ms ease;
+    overflow-wrap: anywhere;
+}
+
+/* Menambahkan panah teknis via CSS murni (tanpa mengubah HTML) */
+section a::after, sectiion a::after {
+    content: "→";
+    font-family: var(--font-body);
+    font-size: 1rem;
+    transition: transform 0.2s ease;
+}
+
+section a:hover, sectiion a:hover {
+    background-color: var(--btn-dark-hover);
+    border-color: #ffffff;
+    transform: translateZ(18px) translateY(-2px);
+    box-shadow: 0 8px 20px rgba(16, 32, 48, 0.3);
+}
+
+section a:hover::after, sectiion a:hover::after {
+    transform: translateX(4px);
+}
+
+section a:active, sectiion a:active {
+    transform: translateZ(18px) translateY(0) scale(0.98);
+}
+
+section a:focus-visible, sectiion a:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 4px;
+}
+
+@media (hover: hover) {
+    header:hover {
+        background-color: var(--glass-bg-hover);
+        border-color: rgba(255, 255, 255, 0.62);
+        box-shadow: 0 12px 32px rgba(20, 38, 58, 0.15);
+    }
+
+    header p:hover {
+        background-color: #ffffff;
+        transform: translateY(-1px);
+    }
+
+    section:hover, sectiion:hover {
+        --card-lift: -3px;
+        background-color: var(--glass-bg-hover);
+        border-color: rgba(255, 255, 255, 0.58);
+        box-shadow: 0 18px 38px rgba(20, 38, 58, 0.2);
+    }
+
+    section:hover::after, sectiion:hover::after {
+        opacity: 1;
+    }
+
+    .globe:hover:not(.is-dragging) {
+        opacity: 0.9;
+        filter: brightness(1.08);
+        box-shadow:
+            inset -24px -12px 48px rgba(16, 32, 48, 0.28),
+            inset 12px 8px 32px rgba(255, 255, 255, 0.18),
+            0 0 82px rgba(218, 237, 255, 0.26);
+    }
+}
+
+/* --- Footer (Gaya Strip Sudut Bawah Referensi) --- */
+footer {
+    margin-top: clamp(1.5rem, 5vw, 3rem);
+    display: flex;
+    justify-content: flex-end;
+}
+
+footer p {
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-primary);
+    background: var(--btn-dark-bg);
+    border: 1px solid var(--glass-border);
+    padding: 0.6rem 1.4rem;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    /* Efek potongan sudut miring (chamfered/angled box) seperti kotak kanan bawah pada gambar */
+    clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+}
+
+/* --- Responsif untuk Layar HP --- */
+@media (max-width: 600px) {
+    .globe {
+        right: -80px;
+        top: 50%;
+        opacity: 0.42;
+    }
+
+    body::after {
+        right: -110px;
+        opacity: 0.6;
+    }
+
+    header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    footer {
+        justify-content: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body::after {
+        animation: none;
+    }
+
+    header, header p, section, sectiion, section a, sectiion a, .globe {
+        transition-duration: 0.01ms;
+    }
+
+    section, sectiion {
+        --card-lift: 0px;
+    }
+}
